@@ -311,7 +311,7 @@
       <div class="status-tabela" id="status-obras"></div>
       <div class="tabela-wrap">
         <table>
-          <thead><tr><th>#</th><th>Título</th></tr></thead>
+          <thead><tr><th>#</th><th>Título</th><th>Ações</th></tr></thead>
           <tbody id="tbody-obras"></tbody>
         </table>
       </div>
@@ -382,7 +382,7 @@
       <div class="status-tabela" id="status-capitulos"></div>
       <div class="tabela-wrap">
         <table>
-          <thead><tr><th>Número</th><th>Título</th><th>Obra</th></tr></thead>
+          <thead><tr><th>Número</th><th>Título</th><th>Obra</th><th>Ações</th></tr></thead>
           <tbody id="tbody-capitulos"></tbody>
         </table>
       </div>
@@ -471,7 +471,14 @@ function renderObras() {
   const tb = $("tbody-obras");
   $("status-obras").textContent = obras.length ? "" : "Nenhuma obra cadastrada.";
   tb.innerHTML = obras.map(o => `
-    <tr><td>${o.id}</td><td>${o.titulo}</td></tr>
+    <tr>
+      <td>${o.id}</td>
+      <td>${o.titulo}</td>
+      <td>
+        <button type="button" class="btn-reload" data-editar-obra="${o.id}" aria-label="Editar obra ${o.titulo}">Editar</button>
+        <button type="button" class="btn-reload" data-excluir-obra="${o.id}" aria-label="Excluir obra ${o.titulo}">Excluir</button>
+      </td>
+    </tr>
   `).join("");
 }
 
@@ -487,6 +494,10 @@ function renderCapitulos() {
         <td>${c.numero ?? "—"}</td>
         <td>${c.titulo}</td>
         <td>${mapaObras[c.obra_id] || c.obra_id}</td>
+        <td>
+          <button type="button" class="btn-reload" data-editar-capitulo="${c.id}" aria-label="Editar capítulo ${c.titulo}">Editar</button>
+          <button type="button" class="btn-reload" data-excluir-capitulo="${c.id}" aria-label="Excluir capítulo ${c.titulo}">Excluir</button>
+        </td>
       </tr>
     `).join("");
 }
@@ -503,6 +514,79 @@ $$("[data-reload]").forEach(btn => {
         renderCapitulos(); break;
     }
   });
+});
+
+document.addEventListener("click", async evento => {
+  const botao = evento.target.closest("button");
+  if (!botao) return;
+
+  if (botao.dataset.editarObra) {
+    const obra = obras.find(item => item.id == botao.dataset.editarObra);
+    if (!obra) return;
+    const titulo = prompt("Título da obra:", obra.titulo);
+    if (titulo === null) return;
+    const categoria = prompt("Categoria:", obra.categoria || "");
+    if (categoria === null) return;
+    const ano = prompt("Ano:", obra.ano || "");
+    if (ano === null) return;
+    const resposta = await fetch(`/api/obras/${obra.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        titulo_obra: titulo,
+        categoria,
+        ano,
+        editora: obra.editora || "",
+      }),
+    });
+    const dados = await resposta.json();
+    if (!resposta.ok) { alert(dados.erro || "Erro ao editar obra."); return; }
+    obras = await api("/api/minhas_obras");
+    renderObras();
+    popularSelects();
+  }
+
+  if (botao.dataset.excluirObra) {
+    if (!confirm("Excluir esta obra e todos os capítulos/PDFs associados?")) return;
+    const resposta = await fetch(`/api/obras/${botao.dataset.excluirObra}`, { method: "DELETE" });
+    const dados = await resposta.json();
+    if (!resposta.ok) { alert(dados.erro || "Erro ao excluir obra."); return; }
+    obras = await api("/api/minhas_obras");
+    capitulos = await api("/api/meus_capitulos");
+    renderObras();
+    renderCapitulos();
+    popularSelects();
+  }
+
+  if (botao.dataset.editarCapitulo) {
+    const capitulo = capitulos.find(item => item.id == botao.dataset.editarCapitulo);
+    if (!capitulo) return;
+    const titulo = prompt("Título do capítulo:", capitulo.titulo);
+    if (titulo === null) return;
+    const numero = prompt("Número do capítulo:", capitulo.numero || "");
+    if (numero === null) return;
+    const resposta = await fetch(`/api/capitulos/${capitulo.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        titulo_capitulo: titulo,
+        numero_capitulo: numero,
+      }),
+    });
+    const dados = await resposta.json();
+    if (!resposta.ok) { alert(dados.erro || "Erro ao editar capítulo."); return; }
+    capitulos = await api("/api/meus_capitulos");
+    renderCapitulos();
+  }
+
+  if (botao.dataset.excluirCapitulo) {
+    if (!confirm("Excluir este capítulo e os PDFs associados?")) return;
+    const resposta = await fetch(`/api/capitulos/${botao.dataset.excluirCapitulo}`, { method: "DELETE" });
+    const dados = await resposta.json();
+    if (!resposta.ok) { alert(dados.erro || "Erro ao excluir capítulo."); return; }
+    capitulos = await api("/api/meus_capitulos");
+    renderCapitulos();
+  }
 });
 
 // Valida os campos e cria uma obra pela API autenticada.

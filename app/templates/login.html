@@ -133,6 +133,15 @@
       align-items: center;
       gap: .5rem;
     }
+    .sucesso {
+      background: rgba(74,222,128,.12);
+      border: 1px solid rgba(74,222,128,.3);
+      border-radius: 8px;
+      color: #86efac;
+      font-size: .85rem;
+      padding: .65rem .9rem;
+      margin-bottom: 1.1rem;
+    }
 
     .voltar {
       display: block;
@@ -177,6 +186,17 @@
       display: block;
     }
     .btn-cadastrar-wrapper.hidden { display: none; }
+    .google-login {
+      margin: 1rem 0 .25rem;
+      display: flex;
+      justify-content: center;
+      min-height: 44px;
+    }
+    .senha-ajuda {
+      color: #6b7280;
+      font-size: .72rem;
+      margin-top: .35rem;
+    }
   </style>
   <!-- Ajustes compartilhados para dispositivos móveis. -->
   <link rel="stylesheet" href="{{ url_for('static', filename='responsive.css') }}" />
@@ -199,6 +219,10 @@
     </svg>
     {{ erro }}
   </div>
+  {% endif %}
+
+  {% if mensagem %}
+  <div class="sucesso" role="status">{{ mensagem }}</div>
   {% endif %}
 
   <!-- Formulário tradicional enviado à rota Flask de login. -->
@@ -232,6 +256,24 @@
     <button class="btn-cadastrar" type="button" onclick="toggleCadastro()">Cadastrar</button>
   </div>
 
+  {% if config.GOOGLE_CLIENT_ID %}
+  <div class="google-login">
+    <div id="g_id_onload"
+         data-client_id="{{ config.GOOGLE_CLIENT_ID }}"
+         data-callback="googleLoginCallback"
+         data-auto_prompt="false"></div>
+    <div class="g_id_signin"
+         data-type="standard"
+         data-theme="filled_black"
+         data-size="large"
+         data-text="continue_with"
+         data-shape="rectangular"
+         data-width="300"></div>
+  </div>
+  {% else %}
+  <p class="senha-ajuda" style="text-align:center;margin-top:1rem;">Login com Google não configurado.</p>
+  {% endif %}
+
   <!-- Formulário de criação de usuário enviado à rota /register. -->
   <div class="form-cadastro" id="form-cadastro">
     <form method="POST" action="/register">
@@ -245,7 +287,14 @@
       </div>
       <div class="campo">
         <label for="senha_reg">Senha</label>
-        <input id="senha_reg" name="senha" type="password" placeholder="Senha de acesso" autocomplete="new-password" required />
+        <input id="senha_reg" name="senha" type="password"
+               placeholder="Senha de acesso" autocomplete="new-password"
+               minlength="8"
+               pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}"
+               aria-describedby="senha-ajuda" required />
+        <p class="senha-ajuda" id="senha-ajuda">
+          Use 8 caracteres com maiúscula, minúscula, número e símbolo.
+        </p>
       </div>
       <button class="btn-entrar" type="submit">Cadastrar</button>
       <button class="btn-cadastrar" type="button" onclick="toggleCadastro()" style="margin-top: .5rem;">Voltar para login</button>
@@ -284,7 +333,31 @@ function toggleCadastro() {
   formLogin.classList.toggle('hidden');
   btnCadastrarWrapper.classList.toggle('hidden');
 }
+
+async function googleLoginCallback(resposta) {
+  try {
+    const retorno = await fetch('/api/google-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: resposta.credential }),
+    });
+    const dados = await retorno.json();
+    if (!retorno.ok) throw new Error(dados.erro || 'Erro no login com Google.');
+    window.location.href = dados.redirect;
+  } catch (erro) {
+    const alvo = document.querySelector('.card');
+    const aviso = document.createElement('div');
+    aviso.className = 'erro';
+    aviso.setAttribute('role', 'alert');
+    aviso.textContent = erro.message;
+    alvo.insertBefore(aviso, alvo.querySelector('.btn-cadastrar-wrapper'));
+  }
+}
 </script>
+
+{% if config.GOOGLE_CLIENT_ID %}
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+{% endif %}
 
 </body>
 </html>

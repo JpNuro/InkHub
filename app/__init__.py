@@ -21,8 +21,24 @@ from database import Base, engine
 
 def create_app():
     """Monta e retorna uma instância configurada do aplicativo Flask."""
-    # Cria tabelas que ainda não existem (não apaga dados)
+    # Importa os modelos antes de criar o esquema para que todas as tabelas sejam registradas.
+    import models  # noqa: F401
+
+    # Cria tabelas que ainda não existem (não apaga dados).
     Base.metadata.create_all(bind=engine)
+
+    # Adiciona colunas em bancos SQLite criados antes da implantação das integrações.
+    from sqlalchemy import inspect, text
+    inspetor = inspect(engine)
+    if "usuarios" in inspetor.get_table_names():
+        colunas = {coluna["name"] for coluna in inspetor.get_columns("usuarios")}
+        with engine.begin() as conexao:
+            if "email_verificado" not in colunas:
+                conexao.execute(text("ALTER TABLE usuarios ADD COLUMN email_verificado BOOLEAN NOT NULL DEFAULT 0"))
+                # Contas já existentes antes da verificação continuam acessíveis.
+                conexao.execute(text("UPDATE usuarios SET email_verificado = 1"))
+            if "google_subject" not in colunas:
+                conexao.execute(text("ALTER TABLE usuarios ADD COLUMN google_subject VARCHAR(255)"))
 
     # Define as pastas usadas pelo Flask para templates e arquivos estáticos.
     app = Flask(__name__, template_folder="templates", static_folder="static")

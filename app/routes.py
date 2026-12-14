@@ -10,6 +10,12 @@ Blueprints:
 import cloudinary.uploader
 import flask as fk
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy import or_, select
+import smtplib
+from email.message import EmailMessage
+from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
+from google.oauth2 import id_token
+from google.auth.transport import requests
 
 import servico
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -94,6 +100,18 @@ def login_post():
       email_salvo=email,
     ), 401
 
+  session = SessionLocal()
+  try:
+    usuario_modelo = session.get(Usuario, usuario["id"])
+    if usuario_modelo is not None and not usuario_modelo.email_verificado:
+      return fk.render_template(
+        "login.html",
+        erro="Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.",
+        email_salvo=email,
+      ), 403
+  finally:
+    session.close()
+
   fk.session["usuario_id"]   = usuario["id"]
   fk.session["usuario_nome"] = usuario["nome"]
   return fk.redirect(fk.url_for("paginas.painel"))
@@ -104,6 +122,107 @@ def logout():
   """Encerra a sessão atual e retorna ao catálogo."""
   fk.session.clear()
   return fk.redirect(fk.url_for("paginas.leitura"))
+
+
+@paginas.get("/verificar-email/<token>")
+def verificar_email(token):
+  """Confirma o cadastro do usuário usando um token assinado e temporário."""
+  try:
+    dados = _serializador_email().loads(
+      token,
+      max_age=fk.current_app.config["EMAIL_VERIFICATION_HOURS"] * 3600,
+    )
+  except SignatureExpired:
+    return fk.render_template(
+      "login.html",
+      erro="O link de confirmação expirou. Solicite um novo cadastro.",
+      email_salvo="",
+    ), 400
+  except BadSignature:
+    return fk.render_template(
+      "login.html",
+      erro="Link de confirmação inválido.",
+      email_salvo="",
+    ), 400
+
+  session = SessionLocal()
+  try:
+    usuario = session.get(Usuario, dados["usuario_id"])
+    if usuario is None or usuario.email != dados["email"]:
+      return fk.render_template(
+        "login.html",
+        erro="Não foi possível confirmar esta conta.",
+        email_salvo="",
+      ), 400
+    usuario.email_verificado = True
+    session.commit()
+  finally:
+    session.close()
+
+  return fk.render_template(
+    "login.html",
+    erro=None,
+    email_salvo=dados["email"],
+    mensagem="E-mail confirmado! Agora você já pode entrar.",
+  )
+
+
+@api.post("/google-login")
+def google_login():
+  """Valida o ID token do Google Identity Services e inicia a sessão."""
+  dados = fk.request.get_json(silent=True) or {}
+  credential = dados.get("credential")
+  client_id = fk.current_app.config.get("GOOGLE_CLIENT_ID")
+  if not credential or not client_id:
+    return _erro("Login com Google não configurado.", 503)
+
+  try:
+    info = id_token.verify_oauth2_token(
+      credential,
+      requests.Request(),
+      client_id,
+    )
+  except ValueError:
+    return _erro("Não foi possível validar o login do Google.", 401)
+
+  email = (info.get("email") or "").strip()
+  nome = (info.get("name") or email.split("@")[0]).strip()
+  subject = info.get("sub")
+  if not email or not subject:
+    return _erro("A conta Google não forneceu os dados necessários.", 400)
+
+  session = SessionLocal()
+  try:
+    usuario = session.scalar(
+      select(Usuario).where(
+        or_(Usuario.google_subject == subject, Usuario.email == email)
+      )
+    )
+    if usuario is None:
+      usuario = Usuario(
+        nome=nome,
+        email=email,
+        senha=None,
+        email_verificado=True,
+        google_subject=subject,
+      )
+      session.add(usuario)
+      session.commit()
+      session.refresh(usuario)
+    else:
+      usuario.google_subject = subject
+      usuario.email_verificado = True
+      session.commit()
+      session.refresh(usuario)
+
+    fk.session["usuario_id"] = usuario.id
+    fk.session["usuario_nome"] = usuario.nome
+    return fk.jsonify({"ok": True, "redirect": fk.url_for("paginas.painel")})
+  except Exception as e:
+    session.rollback()
+    return _erro(f"Falha no login com Google: {e}", 500)
+  finally:
+    session.close()
 
 
 # ── Painel protegido ──────────────────────────────────────────────────────────
@@ -156,6 +275,35 @@ def _api_auth():
   return None
 
 
+def _serializador_email():
+  return URLSafeTimedSerializer(fk.current_app.config["SECRET_KEY"], salt="inkhub-verificacao-email")
+
+
+def _enviar_verificacao(email, usuario_id):
+  if not email:
+    return
+  configuracao = fk.current_app.config
+  if not configuracao.get("SMTP_HOST") or not configuracao.get("SMTP_USER"):
+    # Em ambiente local sem SMTP, a conta fica pendente até o vínculo ser configurado.
+    return
+
+  token = _serializador_email().dumps({"usuario_id": usuario_id, "email": email})
+  link = fk.url_for("paginas.verificar_email", token=token, _external=True)
+  mensagem = EmailMessage()
+  mensagem["Subject"] = "Confirme seu e-mail no InkHub"
+  mensagem["From"] = configuracao.get("SMTP_FROM") or configuracao["SMTP_USER"]
+  mensagem["To"] = email
+  mensagem.set_content(
+    f"Olá!\n\nConfirme seu cadastro no InkHub acessando:\n{link}\n\n"
+    "Se você não criou esta conta, ignore esta mensagem."
+  )
+
+  with smtplib.SMTP(configuracao["SMTP_HOST"], configuracao["SMTP_PORT"], timeout=15) as smtp:
+    smtp.starttls()
+    smtp.login(configuracao["SMTP_USER"], configuracao["SMTP_PASSWORD"])
+    smtp.send_message(mensagem)
+
+
 @api.post("/usuarios")
 def criar_usuario():
   """Cria usuário via API, exigindo uma sessão autenticada."""
@@ -201,6 +349,70 @@ def criar_capitulo():
     return _erro(str(e))
 
 
+@api.put("/obras/<int:obra_id>")
+def atualizar_obra(obra_id):
+  """Atualiza uma obra pertencente ao usuário autenticado."""
+  negado = _api_auth()
+  if negado:
+    return negado
+  dados = fk.request.get_json(silent=True) or {}
+  try:
+    return fk.jsonify(servico.atualizar_obra(
+      obra_id,
+      fk.session["usuario_id"],
+      dados,
+    ))
+  except ValueError as e:
+    return _erro(str(e), 403 if "permissão" in str(e) else 400)
+
+
+@api.delete("/obras/<int:obra_id>")
+def excluir_obra(obra_id):
+  """Exclui uma obra pertencente ao usuário autenticado."""
+  negado = _api_auth()
+  if negado:
+    return negado
+  try:
+    return fk.jsonify(servico.excluir_obra(
+      obra_id,
+      fk.session["usuario_id"],
+    ))
+  except ValueError as e:
+    return _erro(str(e), 403 if "permissão" in str(e) else 400)
+
+
+@api.put("/capitulos/<int:capitulo_id>")
+def atualizar_capitulo(capitulo_id):
+  """Atualiza um capítulo pertencente a uma obra do usuário autenticado."""
+  negado = _api_auth()
+  if negado:
+    return negado
+  dados = fk.request.get_json(silent=True) or {}
+  try:
+    return fk.jsonify(servico.atualizar_capitulo(
+      capitulo_id,
+      fk.session["usuario_id"],
+      dados,
+    ))
+  except ValueError as e:
+    return _erro(str(e), 403 if "permissão" in str(e) else 400)
+
+
+@api.delete("/capitulos/<int:capitulo_id>")
+def excluir_capitulo(capitulo_id):
+  """Exclui um capítulo pertencente a uma obra do usuário autenticado."""
+  negado = _api_auth()
+  if negado:
+    return negado
+  try:
+    return fk.jsonify(servico.excluir_capitulo(
+      capitulo_id,
+      fk.session["usuario_id"],
+    ))
+  except ValueError as e:
+    return _erro(str(e), 403 if "permissão" in str(e) else 400)
+
+
 # ── API protegida: dados pertencentes ao usuário atual ────────────────────────
 
 
@@ -238,7 +450,7 @@ def get_meus_capitulos():
 
 @paginas.post("/register")
 def register_post():
-  """Cadastra uma conta e inicia a sessão após o registro."""
+  """Cadastra uma conta e exige confirmação do e-mail antes do login."""
   if "usuario_id" in fk.session:
     return fk.redirect(fk.url_for("paginas.painel"))
   nome = (fk.request.form.get("nome") or "").strip()
@@ -251,9 +463,21 @@ def register_post():
   except ValueError as e:
     return fk.render_template("login.html", erro=str(e), email_salvo=email), 400
 
-  fk.session["usuario_id"] = usuario["id"]
-  fk.session["usuario_nome"] = usuario["nome"]
-  return fk.redirect(fk.url_for("paginas.painel"))
+  try:
+    _enviar_verificacao(email, usuario["id"])
+  except Exception as e:
+    return fk.render_template(
+      "login.html",
+      erro=f"Conta criada, mas o e-mail de confirmação não pôde ser enviado: {e}",
+      email_salvo=email,
+    ), 502
+
+  return fk.render_template(
+    "login.html",
+    erro=None,
+    email_salvo=email,
+    mensagem="Conta criada! Confira seu e-mail e confirme o cadastro antes de entrar.",
+  ), 201
 
 
 # ── API protegida para envio e registro de PDF ────────────────────────────────

@@ -112,14 +112,14 @@ class TestServico(unittest.TestCase):
             patch.object(servico, "generate_password_hash", return_value="hash_maria") as hash_mock,
         ):
             resultado = servico.cadastrar_usuario(
-                {"nome": "Maria", "email": "maria@test.com", "senha": "123456"}
+                {"nome": "Maria", "email": "maria@test.com", "senha": "SenhaForte!9"}
             )
 
         self.assertEqual(
             resultado,
             {"id": 10, "nome": "Maria", "email": "maria@test.com"},
         )
-        hash_mock.assert_called_once_with("123456")
+        hash_mock.assert_called_once_with("SenhaForte!9")
         session.add.assert_called_once_with(usuario_fake)
         session.commit.assert_called_once()
         session.refresh.assert_called_once_with(usuario_fake)
@@ -297,6 +297,15 @@ class TestServico(unittest.TestCase):
         """Nome em branco deve ser rejeitado no cadastro de usuário."""
         with self.assertRaises(ValueError):
             servico.cadastrar_usuario({"nome": "   ", "email": "x@test.com", "senha": "123"})
+
+    def test_cadastrar_usuario_erro_senha_fraca(self):
+        """Senha fraca deve ser rejeitada antes de criar o usuário."""
+        with self.assertRaises(ValueError):
+            servico.cadastrar_usuario({
+                "nome": "Ana",
+                "email": "ana@test.com",
+                "senha": "senha123",
+            })
 
     def test_cadastrar_obra_erro_titulo_obrigatorio(self):
         """Título em branco deve ser rejeitado no cadastro de obra."""

@@ -3,7 +3,7 @@ Modelos das tabelas do InkHub usando o ORM do SQLAlchemy.
 """
 
 # Tipos de coluna, chaves estrangeiras e relações entre modelos.
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Boolean, Column, Integer, String, ForeignKey
 from sqlalchemy.orm import relationship
 
 # Todas as classes abaixo herdam da base configurada para o banco SQLite.
@@ -21,6 +21,8 @@ class Usuario(Base):
   nome = Column(String(200), nullable=False)
   email = Column(String(200), nullable=False)
   senha = Column(String(200), nullable=True)
+  email_verificado = Column(Boolean, nullable=False, default=False)
+  google_subject = Column(String(255), nullable=True)
 
   # Relação inversa: lista as obras associadas a este autor.
   obras = relationship("Obra", back_populates="autor")
@@ -31,6 +33,7 @@ class Usuario(Base):
       "id": self.id,
       "nome": self.nome,
       "email": self.email,
+      "email_verificado": bool(self.email_verificado),
     }
 
   def __repr__(self):
