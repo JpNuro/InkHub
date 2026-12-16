@@ -11,8 +11,8 @@
     /* Centraliza o cartão de autenticação na janela. */
     body {
       font-family: system-ui, sans-serif;
-      background: #0f0f13;
-      color: #e2e2e2;
+      background: #111214;
+      color: #f1f1f1;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -26,8 +26,8 @@
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(ellipse 60% 50% at 70% 30%, rgba(124,58,237,.12) 0%, transparent 70%),
-        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(124,58,237,.07) 0%, transparent 70%);
+        radial-gradient(ellipse 60% 50% at 70% 30%, rgba(233,78,53,.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(233,78,53,.07) 0%, transparent 70%);
       pointer-events: none;
     }
 
@@ -35,8 +35,8 @@
     .card {
       width: 100%;
       max-width: 380px;
-      background: #16161f;
-      border: 1px solid #2a2a3a;
+      background: #1b1c1f;
+      border: 1px solid #303236;
       border-radius: 16px;
       padding: 2.5rem 2rem;
       position: relative;
@@ -48,7 +48,7 @@
       margin-bottom: 2rem;
     }
     .logo h1 { font-size: 2rem; color: #fff; letter-spacing: -.02em; }
-    .logo h1 span { color: #7c3aed; }
+    .logo h1 span { color: #f05a3e; }
     .logo p { font-size: .85rem; color: #6b7280; margin-top: .3rem; }
 
     /* Campos comuns aos formulários de login e registro. */
@@ -64,17 +64,17 @@
     }
     .campo input {
       width: 100%;
-      background: #0f0f13;
-      border: 1px solid #2a2a3a;
+      background: #111214;
+      border: 1px solid #303236;
       border-radius: 8px;
-      color: #e2e2e2;
+      color: #f1f1f1;
       padding: .65rem .85rem;
       font-size: .95rem;
       transition: border-color .15s;
     }
     .campo input:focus {
       outline: none;
-      border-color: #7c3aed;
+      border-color: #e94e35;
     }
     .campo input:invalid:not(:placeholder-shown) {
       border-color: #ef4444;
@@ -106,7 +106,7 @@
     /* Ação principal de envio dos formulários. */
     .btn-entrar {
       width: 100%;
-      background: #7c3aed;
+      background: #e94e35;
       border: none;
       border-radius: 8px;
       color: #fff;
@@ -117,7 +117,7 @@
       margin-top: .5rem;
       transition: background .15s, transform .1s;
     }
-    .btn-entrar:hover { background: #6d28d9; }
+    .btn-entrar:hover { background: #d9432c; }
     .btn-entrar:active { transform: scale(.98); }
 
     /* Mensagem renderizada pelo servidor quando a autenticação falha. */
@@ -151,15 +151,15 @@
       font-size: .85rem;
       text-decoration: none;
     }
-    .voltar:hover { color: #a78bfa; }
+    .voltar:hover { color: #ff886e; }
 
     /* Alternância entre o formulário de login e o de criação de conta. */
     .btn-cadastrar {
       width: 100%;
       background: transparent;
-      border: 1px solid #7c3aed;
+      border: 1px solid #e94e35;
       border-radius: 8px;
-      color: #7c3aed;
+      color: #e94e35;
       font-size: .9rem;
       font-weight: 600;
       padding: .65rem;
@@ -167,13 +167,13 @@
       margin-top: .8rem;
       transition: background .15s, color .15s;
     }
-    .btn-cadastrar:hover { background: rgba(124,58,237,.1); color: #a78bfa; }
+    .btn-cadastrar:hover { background: rgba(233,78,53,.1); color: #ff886e; }
 
     .form-cadastro {
       display: none;
       margin-top: 1.2rem;
       padding-top: 1.2rem;
-      border-top: 1px solid #2a2a3a;
+      border-top: 1px solid #303236;
     }
     .form-cadastro.visible { display: block; }
 
@@ -187,10 +187,12 @@
     }
     .btn-cadastrar-wrapper.hidden { display: none; }
     .google-login {
+      width: 100%;
       margin: 1rem 0 .25rem;
       display: flex;
-      justify-content: center;
-      min-height: 44px;
+    }
+    #google-signin-button {
+      width: 100%;
     }
     .senha-ajuda {
       color: #6b7280;
@@ -258,17 +260,7 @@
 
   {% if config.GOOGLE_CLIENT_ID %}
   <div class="google-login">
-    <div id="g_id_onload"
-         data-client_id="{{ config.GOOGLE_CLIENT_ID }}"
-         data-callback="googleLoginCallback"
-         data-auto_prompt="false"></div>
-    <div class="g_id_signin"
-         data-type="standard"
-         data-theme="filled_black"
-         data-size="large"
-         data-text="continue_with"
-         data-shape="rectangular"
-         data-width="300"></div>
+    <div id="google-signin-button"></div>
   </div>
   {% else %}
   <p class="senha-ajuda" style="text-align:center;margin-top:1rem;">Login com Google não configurado.</p>
@@ -353,10 +345,47 @@ async function googleLoginCallback(resposta) {
     alvo.insertBefore(aviso, alvo.querySelector('.btn-cadastrar-wrapper'));
   }
 }
+
+let larguraBotaoGoogle = 0;
+
+function renderizarBotaoGoogle() {
+  const botao = document.getElementById('google-signin-button');
+  if (!botao || !window.google || !window.google.accounts || !window.google.accounts.id) return;
+
+  const largura = Math.floor(botao.getBoundingClientRect().width);
+  if (largura < 200 || largura === larguraBotaoGoogle) return;
+
+  botao.replaceChildren();
+  window.google.accounts.id.renderButton(botao, {
+    type: 'standard',
+    theme: 'outline',
+    size: 'large',
+    text: 'continue_with',
+    shape: 'rectangular',
+    width: Math.min(largura, 400),
+  });
+  larguraBotaoGoogle = largura;
+}
+
+function inicializarLoginGoogle() {
+  if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
+
+  window.google.accounts.id.initialize({
+    client_id: {{ config.GOOGLE_CLIENT_ID|tojson }},
+    callback: googleLoginCallback,
+  });
+  renderizarBotaoGoogle();
+}
+
+let redimensionamentoGoogle;
+window.addEventListener('resize', () => {
+  clearTimeout(redimensionamentoGoogle);
+  redimensionamentoGoogle = setTimeout(renderizarBotaoGoogle, 120);
+});
 </script>
 
 {% if config.GOOGLE_CLIENT_ID %}
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="inicializarLoginGoogle()"></script>
 {% endif %}
 
 </body>

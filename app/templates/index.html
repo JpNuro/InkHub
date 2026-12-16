@@ -391,6 +391,11 @@
 </div>
 
 <script>
+/*
+ * Código principal do painel administrativo.
+ * Aqui ficam a alternância de telas, os cadastros e o envio de PDFs.
+ */
+
 // Atalhos para encontrar elementos por ID e por seletor CSS.
 const $  = id  => document.getElementById(id);
 const $$ = sel => document.querySelectorAll(sel);
@@ -420,6 +425,7 @@ $("btn-voltar-obras").addEventListener("click", () => {
   $("secao-obras").style.display = "flex";
 });
 
+// Conjuntos locais usados pelas tabelas, selects e validações do painel.
 let obras = [], capitulos = [];
 
 // Preenche os selects do formulário a partir das obras carregadas.

@@ -14,7 +14,7 @@
       font-family: system-ui, sans-serif;
       background: #0f0f13;
       color: #e2e2e2;
-      min-height: 100vh;
+      min-height: 0;
       display: flex;
       flex-direction: column;
     }
@@ -340,7 +340,9 @@
     /* Centraliza o conteúdo em uma largura confortável para telas grandes. */
     .container.catalogo {
       display: block;
+      flex: 0 0 auto;
       width: min(1240px, calc(100% - 2.5rem));
+      min-height: 0;
       margin: 0 auto;
       overflow: visible;
     }

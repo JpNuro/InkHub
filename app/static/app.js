@@ -1,3 +1,8 @@
+/*
+ * Interface administrativa alternativa baseada em abas.
+ * Este arquivo lê os dados da API, monta formulários dinâmicos e envia cadastros.
+ */
+
 // Define quais propriedades de cada resposta aparecem nas tabelas do painel.
 const COLUNAS = {
   usuarios: [

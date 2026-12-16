@@ -6,6 +6,18 @@
     overflow-x: hidden;
   }
 
+  .container.catalogo {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+
+  .container.catalogo .sidebar,
+  .container.catalogo #lista-obras {
+    max-height: none;
+  }
+
   .container {
     display: flex;
     flex-direction: column;
@@ -34,17 +46,17 @@
   }
 
   .container .painel {
-    min-height: 62vh;
+    min-height: 0;
     overflow: visible;
   }
 
   .container .placeholder {
-    min-height: 38vh;
+    min-height: 0;
     padding: 1.5rem 1rem;
   }
 
   .container .obra-detalhe {
-    min-height: 62vh;
+    min-height: 0;
   }
 
   .container .obra-detalhe-header {

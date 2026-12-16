@@ -276,10 +276,12 @@ def _api_auth():
 
 
 def _serializador_email():
+  """Cria o serializador usado para assinar e validar tokens de e-mail."""
   return URLSafeTimedSerializer(fk.current_app.config["SECRET_KEY"], salt="inkhub-verificacao-email")
 
 
 def _enviar_verificacao(email, usuario_id):
+  """Gera um link temporário e envia a mensagem de confirmação por SMTP."""
   if not email:
     return
   configuracao = fk.current_app.config
