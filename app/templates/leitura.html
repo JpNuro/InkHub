@@ -193,6 +193,82 @@
       flex-shrink: 0;
     }
     .cap-titulo { font-size: .9rem; color: #d1d5db; }
+    .obra-detalhe-acoes {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      
+    }
+    .voltar-catalogo {
+      flex-shrink: 0;
+      padding: .55rem .8rem;
+      color: #f1f1f1;
+      background: #303236;
+      border: 1px solid #45474b;
+      border-radius: 6px;
+      font: inherit;
+      font-size: .85rem;
+      cursor: pointer;
+    }
+    .voltar-catalogo:hover { background: #3a3c40; }
+    .obra-pagina-conteudo {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 270px;
+      gap: 1.25rem;
+      padding: 1.25rem;
+    }
+    .capitulo-secao,
+    .obra-resumo {
+      min-width: 0;
+      background: #202124;
+      border: 1px solid #303236;
+      border-radius: 8px;
+    }
+    .cap-lista-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      padding: 1rem 1.1rem .75rem;
+    }
+    .cap-lista-header h3,
+    .obra-resumo h3 { color: #fff; font-size: 1rem; }
+    .cap-lista-header span { color: #a2a3a6; font-size: .8rem; }
+    .obra-pagina-conteudo .cap-lista {
+      max-height: 660px;
+      padding: .5rem 1rem 1rem;
+      overflow-y: auto;
+    }
+    .cap-item {
+      width: 100%;
+      text-align: left;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    .cap-item:focus-visible,
+    .voltar-catalogo:focus-visible {
+      outline: 2px solid #ff886e;
+      outline-offset: 2px;
+    }
+    .cap-item .cap-num { min-width: 5.7rem; text-align: center; }
+    .cap-item .cap-titulo { flex: 1; }
+    .cap-seta { color: #a2a3a6; font-size: 1.1rem; }
+    .obra-resumo { align-self: start; padding: 1.1rem; }
+    .obra-resumo h3 { margin-bottom: 1rem; }
+    .obra-resumo dl { display: grid; gap: .85rem; }
+    .obra-resumo dt { color: #a2a3a6; font-size: .75rem; }
+    .obra-resumo dd { margin: .15rem 0 0; color: #f1f1f1; font-size: .9rem; overflow-wrap: anywhere; }
+    .obra-resumo .resumo-dica {
+      margin-top: 1.1rem;
+      padding-top: 1rem;
+      color: #b0b1b4;
+      border-top: 1px solid #303236;
+      font-size: .82rem;
+      line-height: 1.5;
+      
+    }
 
     /* ── Leitor de PDF ── */
     .pdf-viewer {
@@ -200,7 +276,8 @@
       display: none;
       flex-direction: column;
       overflow: hidden;
-      background: #0f0f13;
+      background: #242424;
+      
     }
     .pdf-viewer.active {
       display: flex;
@@ -219,21 +296,47 @@
       background: #111214;
     }
     .pdf-barra {
-      padding: .75rem 1.15rem;
-      background: #16161f;
-      border-bottom: 1px solid #2a2a3a;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: .75rem;
+      min-height: 42px;
+      
+      padding: 23px;
+      color: #fff;
+      background: #333;
+      border-bottom: 1px solid #242424;
+    }
+    .pdf-logo {
+      flex-shrink: 0;
+      padding: .25rem .35rem;
+      color: #fff;
+      background: transparent;
+      border: 0;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .pdf-logo:hover { background: #484848; }
+    .pdf-logo:focus-visible,
+    .capitulo-nav:focus-visible { outline: 2px solid #ff886e; outline-offset: 2px; }
+    .pdf-logo-mark { font-size: 1.15rem; font-weight: 800; letter-spacing: -.05em; }
+    .pdf-logo-mark span { color: #ff886e; }
+    .pdf-breadcrumb {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: .75rem;
-      flex-wrap: wrap;
+      gap: .45rem;
+      min-width: 0;
+      color: #d3d3d3;
+      font-size: .75rem;
     }
-    .pdf-voltar {
-      background: #e94e35 !important;
-      border-radius: 6px !important;
-      font-weight: 700;
+    .pdf-breadcrumb #pdf-obra-titulo,
+    .pdf-breadcrumb #pdf-nome {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .pdf-voltar:hover { background: #d9432c !important; }
+    .pdf-breadcrumb #pdf-obra-titulo { max-width: 25vw; }
+    .pdf-breadcrumb #pdf-nome { color: #fff; font-weight: 500; }
     /* O iframe precisa poder encolher dentro do flex para preencher a altura restante. */
     .pdf-reader-shell { min-height: 0; }
     .pdf-viewer.fullscreen .pdf-reader-shell { padding: .5rem; }
@@ -249,55 +352,60 @@
       text-align: center;
     }
     .pdf-sem-arquivo.visivel { display: flex; }
-    /* Agrupa título e descrição do arquivo na barra superior do leitor. */
+    /* Agrupa a marca e os títulos da obra/capítulo na barra do leitor. */
     .pdf-info {
       display: flex;
-      flex-direction: column;
-      gap: .2rem;
+      align-items: center;
+      gap: .55rem;
       min-width: 0;
-    }
-    .pdf-info strong {
-      color: #f3f4f6;
-      font-size: .95rem;
-    }
-    .pdf-info span {
-      color: #9ca3af;
-      font-size: .8rem;
     }
     .pdf-controles {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: .45rem;
-      flex-wrap: wrap;
-      width: 100%;
+      gap: .5rem;
+      white-space: nowrap;
     }
-    .pdf-controles .btn {
-      min-width: 2.4rem;
-      text-align: center;
-      border-radius: 999px;
-      padding: .38rem .75rem;
-      font-size: .8rem;
-      line-height: 1.2;
+    .capitulo-nav {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      color: #fff;
+      background: #1f1f1f;
+      border: 1px solid #171717;
+      border-radius: 4px;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
     }
-    .pdf-controles .btn:disabled {
-      opacity: .55;
+    .capitulo-nav:hover:not(:disabled) { background: #4a4a4a; }
+    .capitulo-nav[hidden] { display: none; }
+    .capitulo-nav:disabled {
+      opacity: .4;
       cursor: not-allowed;
     }
+    #pdf-capitulo-numero { min-width: 2.5rem; text-align: center; font-size: .75rem; }
+    .pdf-barra-espacador { min-width: 0; }
     /* Reserva a área flexível para o documento e mantém o iframe dentro dela. */
     .pdf-reader-shell {
       flex: 1;
-      overflow: hidden;
-      padding: 1rem;
-      background: linear-gradient(135deg, #111117 0%, #171726 100%);
+      display: flex;
+      justify-content: center;
+      min-height: 0;
+      overflow: auto;
+      padding: 0;
+      background: #cfcfcf;
     }
     .pdf-frame {
       width: 100%;
+      max-width: 900px;
       height: 100%;
+      flex: 0 1 900px;
+      margin-inline: auto;
       border: none;
-      border-radius: 14px;
       background: #fff;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
     }
     .pdf-loading {
       color: #c4b5fd;
@@ -558,18 +666,33 @@
     .cap-item:hover { border-color: #e94e35; }
     .cap-num { color: #ff9a84; background: #42251f; }
     .cap-titulo { color: #e2e2e2; }
+    .obra-detalhe-header { display: flex; align-items: center; gap: 1rem; }
+    .obra-detalhe-acoes { width: 100%; }
+    .obra-detalhe-header h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
+    .obra-detalhe-header p { margin-top: .35rem; }
+    .container.catalogo.obra-aberta .catalogo-hero,
+    .container.catalogo.obra-aberta .sidebar { display: none; }
+    .container.catalogo.obra-aberta .painel { width: 100%; }
+    .container.catalogo.obra-aberta .obra-detalhe {
+      min-height: calc(100vh - 100px);
+      margin: 1.5rem 0 2rem;
+    }
+    .container.catalogo.obra-aberta .obra-pagina-conteudo { flex: 1; }
     /* Harmoniza a barra de ferramentas do leitor com o restante do catálogo. */
-    .pdf-barra { background: #202124; border-color: #303236; }
-    .pdf-controles button:hover { background: #e94e35; }
-    .pdf-reader-shell { background: #111214; }
-    .pdf-viewer.fullscreen .pdf-barra { padding: .65rem 1rem; }
-    .pdf-viewer.fullscreen .pdf-controles { justify-content: flex-end; }
+    .pdf-reader-shell { background: #fff; }
     /* Reorganiza a barra de controles quando a tela é estreita. */
     @media (max-width: 768px) {
-      .pdf-viewer.fullscreen .pdf-barra { padding: .6rem; }
-      .pdf-viewer.fullscreen .pdf-info { width: auto; }
-      .pdf-viewer.fullscreen .pdf-controles { width: 100%; }
-      .pdf-viewer.fullscreen .pdf-controles button { flex: 1 1 auto; }
+      .pdf-viewer.fullscreen .pdf-barra { padding: .25rem .45rem; }
+      .pdf-breadcrumb { gap: .25rem; font-size: .68rem; }
+      .pdf-breadcrumb #pdf-obra-titulo { max-width: 22vw; }
+      .pdf-controles { gap: .25rem; }
+      .capitulo-nav { width: 32px; height: 32px; }
+    }
+    @media (max-width: 420px) {
+      .pdf-barra { grid-template-columns: minmax(0, 1fr) auto; }
+      .pdf-barra-espacador { display: none; }
+      .pdf-breadcrumb #pdf-obra-titulo { max-width: 18vw; }
+      .pdf-logo-mark { font-size: .95rem; }
     }
     /* Ajustes de navegação, grade e espaçamento para tablets e celulares. */
     @media (max-width: 768px) {
@@ -582,6 +705,11 @@
       .obra-capa { aspect-ratio: 3 / 4; }
       .obra-detalhe { min-height: 0; }
       .obra-detalhe-header { padding: 1rem; }
+      .container.catalogo.obra-aberta .obra-detalhe { min-height: 0; margin-top: 1rem; }
+      .obra-pagina-conteudo { grid-template-columns: 1fr; padding: .75rem; }
+      .obra-resumo { order: -1; }
+      .obra-pagina-conteudo .cap-lista { max-height: none; }
+      .obra-detalhe-acoes { align-items: flex-start; flex-direction: column; }
     }
     /* Em celulares menores, mantém duas capas por linha e reduz os botões do topo. */
     @media (max-width: 420px) {
@@ -659,37 +787,66 @@
     <!-- Detalhes e capítulos da obra; permanecem ocultos até serem necessários. -->
     <div class="obra-detalhe" id="obra-detalhe" style="display:none">
       <div class="obra-detalhe-header">
-        <h2 id="detalhe-titulo"></h2>
-        <p id="detalhe-meta"></p>
+        <div class="obra-detalhe-acoes">
+          <div>
+            <h2 id="detalhe-titulo"></h2>
+            <p id="detalhe-meta"></p>
+          </div>
+          <button type="button" class="voltar-catalogo" id="voltar-catalogo">← Voltar ao catálogo</button>
+        </div>
       </div>
       <div class="abas-obra">
         <button class="aba-obra ativa" data-aba="capitulos">Capítulos</button>
       </div>
 
       <!-- Lista de capítulos carregada a partir da API. -->
-      <div class="cap-lista" id="aba-capitulos">
-        <div id="lista-caps"></div>
+      <div class="obra-pagina-conteudo" id="aba-capitulos">
+        <section class="capitulo-secao" aria-labelledby="titulo-capitulos">
+          <div class="cap-lista-header">
+            <h3 id="titulo-capitulos">Capítulos</h3>
+            <span id="total-capitulos">Carregando…</span>
+          </div>
+          <div class="cap-lista">
+            <div id="lista-caps" aria-live="polite"></div>
+          </div>
+        </section>
+        <aside class="obra-resumo" aria-labelledby="titulo-resumo">
+          <h3 id="titulo-resumo">Sobre esta obra</h3>
+          <dl>
+            <div><dt>Autor</dt><dd id="detalhe-autor"></dd></div>
+            <div><dt>Categoria</dt><dd id="detalhe-categoria"></dd></div>
+            <div><dt>Ano</dt><dd id="detalhe-ano"></dd></div>
+            <div><dt>Capítulos</dt><dd id="resumo-capitulos">Carregando…</dd></div>
+          </dl>
+          <p class="resumo-dica">Escolha um capítulo na lista para começar a leitura.</p>
+        </aside>
       </div>
 
-      <!-- Leitor em tela cheia, com retorno ao catálogo e controles de página. -->
+      <!-- Leitor em tela cheia com navegação entre os capítulos da obra. -->
       <div class="pdf-viewer" id="pdf-viewer">
         <div class="pdf-barra">
           <div class="pdf-info">
-            <strong id="pdf-nome">—</strong>
-            <span id="pdf-meta">Selecione um capítulo para ler</span>
+            <button type="button" class="pdf-logo" id="voltar-obras" aria-label="Voltar à lista de capítulos">
+              <span class="pdf-logo-mark">Ink<span>Hub</span></span>
+            </button>
+            <div class="pdf-breadcrumb">
+              <span id="pdf-obra-titulo"></span>
+              <span aria-hidden="true">›</span>
+              <strong id="pdf-nome">Selecione um capítulo</strong>
+            </div>
           </div>
-          <div class="pdf-controles">
-            <button type="button" class="btn btn-danger btn-sm pdf-voltar" id="voltar-obras" aria-label="Voltar às obras">←</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="voltar-pagina" aria-label="Voltar página" disabled>←</button>
-            <span id="pdf-pagina-info">Página 1</span>
-            <button type="button" class="btn btn-secondary btn-sm" id="avancar-pagina" aria-label="Avançar página">→</button>
+          <div class="pdf-controles" aria-label="Navegação entre capítulos">
+            <button type="button" class="capitulo-nav" id="capitulo-anterior" aria-label="Capítulo anterior" disabled>◀</button>
+            <span id="pdf-capitulo-numero">#—</span>
+            <button type="button" class="capitulo-nav" id="capitulo-proximo" aria-label="Próximo capítulo" disabled>▶</button>
           </div>
+          <div class="pdf-barra-espacador" aria-hidden="true"></div>
         </div>
         <div class="pdf-reader-shell" id="pdf-reader-shell">
           <iframe class="pdf-frame" id="pdf-frame" src="" title="Leitor de PDF" allow="fullscreen"></iframe>
         </div>
         <div class="pdf-sem-arquivo" id="pdf-sem-arquivo" role="status">
-          Não há PDF disponível para esta obra. Use “Voltar às obras” para retornar ao catálogo.
+          Não foi possível abrir este capítulo.
         </div>
       </div>
     </div>
@@ -697,7 +854,6 @@
   </main>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script>
 /* Atalhos para selecionar elementos pelo ID ou por um seletor CSS. */
 const $  = id => document.getElementById(id);
@@ -706,14 +862,9 @@ const $$ = sel => document.querySelectorAll(sel);
 /* Guarda a obra atual, os cards para busca e o estado do PDF aberto. */
 let obraAtual = null;
 let todosObraCards = [];
-let currentPdfUrl = null;
-let paginaAtual = 1;
-let totalPaginas = null;
-
-function atualizarBotaoAvancar() {
-  const temProximaPagina = !Number.isFinite(totalPaginas) || paginaAtual < totalPaginas;
-  $("avancar-pagina").disabled = !currentPdfUrl || !temProximaPagina;
-}
+let capitulosAtuais = [];
+let capituloAtualId = null;
+let selecaoAtual = 0;
 
 function limitarTexto(texto, maximo = 37) {
   const valor = String(texto ?? '').trim();
@@ -723,59 +874,32 @@ function limitarTexto(texto, maximo = 37) {
   return `${valor.slice(0, limite).trimEnd()}…`;
 }
 
-function atualizarControlesPdf() {
-  // Atualiza o indicador da página e desativa "voltar" na primeira página.
-  const totalInfo = paginaAtual > 1 ? `Página ${paginaAtual}` : "Página 1";
-  $("pdf-pagina-info").textContent = totalInfo;
-  $("voltar-pagina").disabled = paginaAtual <= 1;
-  atualizarBotaoAvancar();
-}
-
-function carregarTotalPaginasPdf(url) {
-  if (!url || typeof pdfjsLib === "undefined") {
-    totalPaginas = null;
-    atualizarControlesPdf();
-    return;
-  }
-
-  totalPaginas = null;
-
-  fetch(url, { mode: "cors" })
-    .then(resposta => {
-      if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
-      return resposta.arrayBuffer();
-    })
-    .then(buffer => pdfjsLib.getDocument({ data: buffer }).promise)
-    .then(pdf => {
-      totalPaginas = pdf.numPages;
-      atualizarControlesPdf();
-    })
-    .catch(() => {
-      totalPaginas = null;
-      atualizarControlesPdf();
-    });
+function atualizarNavegacaoCapitulos() {
+  const indice = capitulosAtuais.findIndex(
+    capitulo => String(capitulo.id) === String(capituloAtualId)
+  );
+  $("pdf-capitulo-numero").textContent = indice < 0
+    ? "#—"
+    : `#${capitulosAtuais[indice].numero ?? "—"}`;
+  $("capitulo-anterior").hidden = indice < 0 || indice >= capitulosAtuais.length - 1;
+  $("capitulo-proximo").hidden = indice < 0 || indice <= 0;
+  $("capitulo-anterior").disabled = indice < 0 || indice >= capitulosAtuais.length - 1;
+  $("capitulo-proximo").disabled = indice < 0 || indice <= 0;
 }
 
 function abrirPdfNaTela(url) {
   // Monta a URL do visualizador do Google e troca a página para o modo de leitura.
-  currentPdfUrl = url;
-  paginaAtual = 1;
-  totalPaginas = null;
   const viewerUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(url)}&embedded=true#page=1`;
   $("pdf-sem-arquivo").classList.remove("visivel");
-  $("pdf-reader-shell").style.display = "block";
   $("pdf-viewer").classList.add("active", "fullscreen");
   document.body.classList.add("leitor-aberto");
   $("pdf-frame").src = viewerUrl;
-  carregarTotalPaginasPdf(url);
-  atualizarControlesPdf();
 }
 
 function abrirLeitorSemPdf(titulo, mensagem) {
   // Usa o mesmo leitor em tela cheia para comunicar falhas ou ausência de arquivo.
-  currentPdfUrl = null;
   $("pdf-nome").textContent = titulo;
-  $("pdf-meta").textContent = mensagem;
+  $("pdf-sem-arquivo").textContent = mensagem;
   $("pdf-frame").src = "";
   $("pdf-reader-shell").style.display = "none";
   $("pdf-sem-arquivo").classList.add("visivel");
@@ -868,12 +992,14 @@ $("busca").addEventListener("input", e => {
     : "Nenhuma obra encontrada.";
 });
 
-/* Seleciona o card, carrega capítulos e procura um PDF para iniciar a leitura. */
+/* Abre a página da obra e carrega capítulos para o usuário escolher o que ler. */
 async function selecionarObra(card, obra) {
   $$(".obra-card").forEach(c => c.classList.remove("ativa"));
   card.classList.add("ativa");
   obraAtual = obra;
+  const selecao = ++selecaoAtual;
 
+  $("inicio").classList.add("obra-aberta");
   $("placeholder").style.display = "none";
   $("obra-detalhe").style.display = "flex";
 
@@ -881,38 +1007,32 @@ async function selecionarObra(card, obra) {
   $("detalhe-meta").textContent = [limitarTexto(obra.autor || "Autor desconhecido", 37), obra.categoria, obra.ano]
     .filter(Boolean)
     .join(" · ");
+  $("detalhe-autor").textContent = obra.autor || "Autor desconhecido";
+  $("detalhe-categoria").textContent = obra.categoria || "Não informada";
+  $("detalhe-ano").textContent = obra.ano || "Não informado";
+  $("total-capitulos").textContent = "Carregando…";
+  $("resumo-capitulos").textContent = "Carregando…";
 
   ativarAba("capitulos");
-  $("pdf-nome").textContent = obra.titulo;
-  $("pdf-meta").textContent = "Carregando PDF…";
+  $("pdf-obra-titulo").textContent = obra.titulo;
+  $("pdf-nome").textContent = "Selecione um capítulo";
+  capitulosAtuais = [];
+  capituloAtualId = null;
+  atualizarNavegacaoCapitulos();
+  $("inicio").scrollIntoView({ behavior: "smooth", block: "start" });
   try {
-    // Carrega capítulos e arquivos em paralelo para reduzir o tempo de espera.
-    const [capitulos, respostaPdfs] = await Promise.all([
-      carregarCaps(obra.id),
-      fetch("/api/pdf_urls"),
-    ]);
-    if (!respostaPdfs.ok) throw new Error(`HTTP ${respostaPdfs.status}`);
-    const pdfs = await respostaPdfs.json();
-    const pdfsDaObra = pdfs.filter(pdf => String(pdf.obra_id) === String(obra.id));
-    // Prioriza o PDF geral; sem ele, escolhe o primeiro PDF associado a um capítulo.
-    const pdfDaObra = pdfsDaObra.find(pdf => pdf.capitulo_id === null || pdf.capitulo_id === undefined)
-      || capitulos.map(capitulo =>
-        pdfsDaObra.find(pdf => String(pdf.capitulo_id) === String(capitulo.id))
-      ).find(Boolean)
-      || pdfsDaObra[0];
-
-    if (pdfDaObra) {
-      abrirPdfNaTela(pdfDaObra.url);
-      $("pdf-nome").textContent = obra.titulo;
-      $("pdf-meta").textContent = "Leitura da obra";
-    } else {
-      abrirLeitorSemPdf(
-        obra.titulo,
-        "Nenhum PDF foi cadastrado para esta obra ou para seus capítulos."
-      );
-    }
+    const capitulos = await carregarCaps(obra.id, selecao);
+    if (selecao !== selecaoAtual) return;
+    capitulosAtuais = capitulos;
+    atualizarNavegacaoCapitulos();
+    const total = `${capitulos.length} ${capitulos.length === 1 ? "capítulo" : "capítulos"}`;
+    $("total-capitulos").textContent = total;
+    $("resumo-capitulos").textContent = String(capitulos.length);
   } catch (erro) {
-    abrirLeitorSemPdf(obra.titulo, `Não foi possível carregar o PDF: ${erro.message}`);
+    if (selecao !== selecaoAtual) return;
+    $("lista-caps").textContent = `Não foi possível carregar os capítulos: ${erro.message}`;
+    $("total-capitulos").textContent = "Erro ao carregar";
+    $("resumo-capitulos").textContent = "Erro ao carregar";
   }
 }
 
@@ -926,47 +1046,45 @@ function ativarAba(nome) {
   $$(".aba-obra").forEach(b => b.classList.toggle("ativa", b.dataset.aba === nome));
   const caps = $("aba-capitulos");
   if (nome === "capitulos") {
-    caps.style.display = "block";
+    caps.style.display = "grid";
   } else {
     caps.style.display = "none";
   }
 }
 
-/* Busca capítulos da obra, ordena por número e cria uma opção de leitura acessível. */
-async function carregarCaps(obraId) {
+/* Busca capítulos da obra, ordena do mais recente ao mais antigo e monta a lista. */
+async function carregarCaps(obraId, selecao) {
   const lista = $("lista-caps");
   lista.textContent = "Carregando capítulos…";
   const resposta = await fetch("/api/capitulos");
   if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
   const todos = await resposta.json();
-  // A API retorna capítulos de todas as obras; filtra pela obra selecionada.
+  if (selecao !== selecaoAtual) return [];
   const caps = todos.filter(c => String(c.obra_id) === String(obraId))
-    .sort((a, b) => a.numero - b.numero);
+    .sort((a, b) => (Number(b.numero) || 0) - (Number(a.numero) || 0));
   if (!caps.length) {
-    lista.textContent = "Nenhum capítulo cadastrado.";
+    lista.textContent = "Nenhum capítulo cadastrado para esta obra.";
     return caps;
   }
   lista.innerHTML = "";
   caps.forEach(capitulo => {
-    const item = document.createElement("div");
+    const item = document.createElement("button");
+    item.type = "button";
     item.className = "cap-item";
-    item.tabIndex = 0;
-    item.setAttribute("role", "button");
     item.setAttribute("aria-label", `Ler capítulo ${capitulo.numero}: ${capitulo.titulo}`);
     const numero = document.createElement("span");
     numero.className = "cap-num";
-    numero.textContent = `Cap. ${capitulo.numero}`;
+    numero.textContent = `Cap. ${capitulo.numero ?? "—"}`;
     const titulo = document.createElement("span");
     titulo.className = "cap-titulo";
     titulo.textContent = capitulo.titulo;
-    item.append(numero, titulo);
-    const abrir = () => abrirPdfCapitulo(capitulo.id, capitulo.numero, capitulo.titulo);
-    item.addEventListener("click", abrir);
-    item.addEventListener("keydown", evento => {
-      if (evento.key === "Enter" || evento.key === " ") {
-        evento.preventDefault();
-        abrir();
-      }
+    const seta = document.createElement("span");
+    seta.className = "cap-seta";
+    seta.setAttribute("aria-hidden", "true");
+    seta.textContent = "›";
+    item.append(numero, titulo, seta);
+    item.addEventListener("click", () => {
+      abrirPdfCapitulo(capitulo.id, capitulo.numero, capitulo.titulo);
     });
     lista.appendChild(item);
   });
@@ -975,6 +1093,7 @@ async function carregarCaps(obraId) {
 
 /* Abre o PDF do capítulo escolhido ou usa o PDF geral da obra como alternativa. */
 async function abrirPdfCapitulo(capituloId, numero, titulo) {
+  const nomeCapitulo = `Cap. ${numero ?? "—"} - ${titulo}`;
   try {
     const resposta = await fetch("/api/pdf_urls");
     if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
@@ -990,62 +1109,66 @@ async function abrirPdfCapitulo(capituloId, numero, titulo) {
       return;
     }
 
-    $("pdf-nome").textContent = `Cap. ${numero} - ${titulo}`;
-    $("pdf-meta").textContent = "Use os botões para passar as páginas";
+    capituloAtualId = capituloId;
+    $("pdf-obra-titulo").textContent = obraAtual?.titulo || "";
+    $("pdf-nome").textContent = nomeCapitulo;
+    atualizarNavegacaoCapitulos();
     abrirPdfNaTela(pdf.url);
   } catch (erro) {
-    abrirLeitorSemPdf(`Cap. ${numero} - ${titulo}`, `Não foi possível carregar o PDF: ${erro.message}`);
+    capituloAtualId = capituloId;
+    $("pdf-obra-titulo").textContent = obraAtual?.titulo || "";
+    atualizarNavegacaoCapitulos();
+    abrirLeitorSemPdf(nomeCapitulo, `Não foi possível carregar o PDF: ${erro.message}`);
   }
 }
 
-/* Fecha o modo de leitura e devolve o usuário à seção do catálogo. */
-function voltarParaObras() {
+async function navegarCapitulo(direcao) {
+  const indice = capitulosAtuais.findIndex(
+    capitulo => String(capitulo.id) === String(capituloAtualId)
+  );
+  const proximoIndice = indice + direcao;
+  if (indice < 0 || proximoIndice < 0 || proximoIndice >= capitulosAtuais.length) return;
+  const capitulo = capitulosAtuais[proximoIndice];
+  await abrirPdfCapitulo(capitulo.id, capitulo.numero, capitulo.titulo);
+}
+
+/* Fecha o leitor e retorna à lista de capítulos da obra atual. */
+function voltarParaCapitulos() {
   $("pdf-viewer").classList.remove("active");
   $("pdf-viewer").classList.remove("fullscreen");
   document.body.classList.remove("leitor-aberto");
   $("pdf-frame").src = "";
   $("pdf-reader-shell").style.display = "";
   $("pdf-sem-arquivo").classList.remove("visivel");
-  currentPdfUrl = null;
-  paginaAtual = 1;
-  totalPaginas = null;
-  atualizarControlesPdf();
-  $("pdf-nome").textContent = "—";
-  $("pdf-meta").textContent = "Selecione um capítulo para ler";
-  $("obra-detalhe").style.display = "none";
-  $("placeholder").style.display = "flex";
-  document.getElementById("catalogo").scrollIntoView({ behavior: "smooth", block: "start" });
+  capituloAtualId = null;
+  $("pdf-obra-titulo").textContent = obraAtual?.titulo || "";
+  $("pdf-nome").textContent = "Selecione um capítulo";
+  $("pdf-sem-arquivo").textContent = "Não foi possível abrir este capítulo.";
+  atualizarNavegacaoCapitulos();
 }
 
-// Permite retornar com Escape, além do botão visível na barra do leitor.
-$("voltar-obras").addEventListener("click", voltarParaObras);
+/* Fecha os detalhes da obra e restaura o catálogo para uma nova escolha. */
+function voltarParaCatalogo() {
+  voltarParaCapitulos();
+  selecaoAtual += 1;
+  obraAtual = null;
+  capitulosAtuais = [];
+  $$(".obra-card").forEach(c => c.classList.remove("ativa"));
+  $("inicio").classList.remove("obra-aberta");
+  $("obra-detalhe").style.display = "none";
+  $("placeholder").style.display = "flex";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// O leitor retorna aos capítulos; o botão separado permite voltar ao catálogo.
+$("voltar-obras").addEventListener("click", voltarParaCapitulos);
+$("voltar-catalogo").addEventListener("click", voltarParaCatalogo);
+$("capitulo-anterior").addEventListener("click", () => navegarCapitulo(1));
+$("capitulo-proximo").addEventListener("click", () => navegarCapitulo(-1));
 document.addEventListener("keydown", evento => {
   if (evento.key === "Escape" && $("pdf-viewer").classList.contains("fullscreen")) {
-    voltarParaObras();
+    voltarParaCapitulos();
   }
-});
-
-$("voltar-pagina").addEventListener("click", () => {
-  // Recarrega o visualizador apontando para a página anterior.
-  if (currentPdfUrl && paginaAtual > 1) {
-    paginaAtual -= 1;
-    $("pdf-frame").src = `https://docs.google.com/viewer?url=${encodeURIComponent(currentPdfUrl)}&embedded=true#page=${paginaAtual}`;
-    atualizarControlesPdf();
-  }
-});
-
-$("avancar-pagina").addEventListener("click", () => {
-  if (!currentPdfUrl) return;
-
-  const temProximaPagina = !Number.isFinite(totalPaginas) || paginaAtual < totalPaginas;
-  if (!temProximaPagina) {
-    atualizarControlesPdf();
-    return;
-  }
-
-  paginaAtual += 1;
-  $("pdf-frame").src = `https://docs.google.com/viewer?url=${encodeURIComponent(currentPdfUrl)}&embedded=true#page=${paginaAtual}`;
-  atualizarControlesPdf();
 });
 
 // Inicia o catálogo assim que o navegador executa o script no final da página.

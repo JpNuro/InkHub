@@ -8,6 +8,31 @@ from unittest.mock import MagicMock, patch
 import servico
 
 
+class TestEmail(unittest.TestCase):
+    """Verifica que o envio não aparenta sucesso sem configuração SMTP."""
+
+    def test_enviar_verificacao_rejeita_configuracao_smtp_incompleta(self):
+        from flask import Flask
+        from app.routes import _enviar_verificacao
+
+        app = Flask(__name__)
+        app.config.update(
+            SMTP_HOST="smtp.exemplo.com",
+            SMTP_USER="remetente@exemplo.com",
+            SMTP_PASSWORD="senha-de-teste",
+        )
+
+        with app.app_context(), patch("app.routes.smtplib.SMTP") as smtp_mock:
+            for campo in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD"):
+                with self.subTest(campo=campo):
+                    app.config[campo] = ""
+                    with self.assertRaisesRegex(RuntimeError, "Envio de e-mail não configurado"):
+                        _enviar_verificacao("cliente@exemplo.com", 1)
+                    app.config[campo] = f"valor-{campo.lower()}"
+
+        smtp_mock.assert_not_called()
+
+
 class TestServico(unittest.TestCase):
     """Verifica resultados, persistência e validações da camada de serviços."""
 

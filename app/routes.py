@@ -285,9 +285,11 @@ def _enviar_verificacao(email, usuario_id):
   if not email:
     return
   configuracao = fk.current_app.config
-  if not configuracao.get("SMTP_HOST") or not configuracao.get("SMTP_USER"):
-    # Em ambiente local sem SMTP, a conta fica pendente até o vínculo ser configurado.
-    return
+  campos_smtp_obrigatorios = ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD")
+  if any(not configuracao.get(campo) for campo in campos_smtp_obrigatorios):
+    raise RuntimeError(
+      "Envio de e-mail não configurado. Defina SMTP_HOST, SMTP_USER e SMTP_PASSWORD no arquivo .env."
+    )
 
   token = _serializador_email().dumps({"usuario_id": usuario_id, "email": email})
   link = fk.url_for("paginas.verificar_email", token=token, _external=True)

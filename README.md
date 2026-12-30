@@ -851,6 +851,25 @@ Isso fecha o ciclo: **modelo Python** → **arquivo SQLite** → **consulta SQL 
 | PowerShell não ativa `.venv` | Ajustar `ExecutionPolicy` (seção 11.2). |
 | Cadastro retorna `409` | E-mail ou código já existe no banco — escolha outro valor. |
 | Cadastro retorna `400` | Campo obrigatório vazio ou `professor_id` / `turma_id` inválido. |
+| Cadastro não envia confirmação por e-mail | Configure o SMTP conforme abaixo; o formulário exibirá erro se faltar configuração. |
+
+### Configurar o envio de e-mail
+
+O cadastro de conta envia um e-mail de confirmação. Preencha as credenciais do
+seu provedor SMTP no `.env` (não compartilhe nem versione esse arquivo):
+
+```env
+SMTP_HOST=smtp.seuprovedor.com
+SMTP_PORT=587
+SMTP_USER=seu-email@exemplo.com
+SMTP_PASSWORD=sua-senha-ou-senha-de-aplicativo
+SMTP_FROM=seu-email@exemplo.com
+```
+
+Use o host, a porta e a senha SMTP indicados pelo provedor. `SMTP_FROM` é
+opcional e, se omitido, usa `SMTP_USER`. Reinicie `python run.py` depois de
+alterar o `.env`. Sem `SMTP_HOST`, `SMTP_USER` ou `SMTP_PASSWORD`, o cadastro
+mostra uma falha de envio em vez de informar que o e-mail foi enviado.
 
 ---
 
